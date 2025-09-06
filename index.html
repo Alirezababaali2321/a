@@ -1,0 +1,2788 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم هوشمند حضور و غیاب مدارس</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4a6cf7;
+            --primary-light: #6b8aff;
+            --primary-dark: #3451b2;
+            --secondary-color: #1e293b;
+            --text-color: #e2e8f0;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --dark-color: #0f172a;
+            --light-color: #f8f9fa;
+            --present-color: #10b981;
+            --absent-color: #ef4444;
+            --active-present: #059669;
+            --active-absent: #dc2626;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+            --animation-duration: 0.5s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(67, 97, 238, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(76, 201, 240, 0.1) 0%, transparent 20%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+            animation: slideDown 0.5s ease;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: var(--shadow);
+            animation: pulse 2s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0.2),
+                rgba(255, 255, 255, 0)
+            );
+            transform: rotate(30deg);
+            animation: shine 3s infinite;
+        }
+
+       h1 {
+    color: var(--primary-color);
+    font-size: 26px;
+    margin: 0;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(45deg, var(--primary-color), var(--primary-light));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: colorShift 5s infinite alternate;
+}
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 12px 22px;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            min-height: 44px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(255, 255, 255, 0.1), transparent);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .btn:hover::before {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 6px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(67, 97, 238, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, var(--info-color), #2563eb);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+
+        /* Menu Styles */
+        .menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .menu button {
+            background: rgba(74, 108, 247, 0.1);
+            color: var(--primary-color);
+            border: none;
+            padding: 14px 22px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(255, 255, 255, 0.1), transparent);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .menu button:hover::before {
+            transform: translateY(0);
+        }
+
+        .menu button:hover, .menu button.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(67, 97, 238, 0.3);
+        }
+
+        .menu button i {
+            font-size: 16px;
+        }
+
+        /* Content Styles */
+        .content {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            animation: fadeInUp 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .content:hover::before {
+            transform: translateX(0);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(30deg); }
+            100% { transform: translateX(100%) rotate(30deg); }
+        }
+
+        @keyframes colorShift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 24px;
+            position: relative;
+            padding-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), transparent);
+            border-radius: 3px;
+        }
+
+        h3 {
+            color: var(--text-color);
+            margin: 15px 0;
+            font-size: 20px;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            background: rgba(30, 41, 59, 0.5);
+            color: var(--text-color);
+            transition: var(--transition);
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Student List Styles */
+        .student-list {
+            margin-top: 20px;
+        }
+
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition);
+            border-radius: var(--radius);
+            margin-bottom: 10px;
+            background: rgba(74, 108, 247, 0.05);
+            animation: slideInRight 0.4s ease;
+        }
+
+        .student-item:hover {
+            background-color: rgba(74, 108, 247, 0.1);
+            transform: translateX(5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .student-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        .student-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .present-btn {
+            background: linear-gradient(135deg, var(--present-color), var(--active-present));
+            color: white;
+        }
+
+        .present-btn.active {
+            background: var(--active-present);
+            box-shadow: 0 0 0 2px var(--present-color);
+            animation: bounce 0.5s;
+        }
+
+        .absent-btn {
+            background: linear-gradient(135deg, var(--absent-color), var(--active-absent));
+            color: white;
+        }
+
+        .absent-btn.active {
+            background: var(--active-absent);
+            box-shadow: 0 0 0 2px var(--absent-color);
+            animation: bounce 0.5s;
+        }
+
+        /* Attendance Table Styles */
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: var(--shadow);
+            border-radius: var(--radius);
+            overflow: hidden;
+            table-layout: fixed;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .attendance-table th, .attendance-table td {
+            padding: 14px 16px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+            word-wrap: break-word;
+        }
+
+        .attendance-table th {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            font-weight: 600;
+        }
+
+        .attendance-table tr:nth-child(even) {
+            background-color: rgba(74, 108, 247, 0.05);
+        }
+
+        .attendance-table tr:hover {
+            background-color: rgba(74, 108, 247, 0.1);
+            transition: var(--transition);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+
+        .status-present {
+            background-color: var(--present-color);
+            box-shadow: 0 0 5px var(--present-color);
+        }
+
+        .status-absent {
+            background-color: var(--absent-color);
+            box-shadow: 0 0 5px var(--absent-color);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* About Section Styles */
+        .about {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .about img {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 5px solid var(--primary-color);
+            box-shadow: var(--shadow);
+            animation: pulse 3s infinite;
+        }
+
+        .about-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .about-content p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        /* Sticker Styles */
+        .sticker {
+            position: fixed;
+            z-index: -1;
+            opacity: 0.2;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        .sticker-1 {
+            top: 10%;
+            left: 5%;
+            font-size: 40px;
+            animation-duration: 8s;
+            animation-delay: 0s;
+        }
+
+        .sticker-2 {
+            top: 70%;
+            right: 5%;
+            font-size: 35px;
+            animation-duration: 7s;
+            animation-delay: 1s;
+        }
+
+        .sticker-3 {
+            top: 40%;
+            left: 10%;
+            font-size: 30px;
+            animation-duration: 9s;
+            animation-delay: 2s;
+        }
+
+        .sticker-4 {
+            bottom: 20%;
+            right: 15%;
+            font-size: 45px;
+            animation-duration: 10s;
+            animation-delay: 0.5s;
+        }
+
+        /* Student Inputs Styles */
+        .student-inputs {
+            margin-top: 20px;
+        }
+
+        .student-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .student-input input {
+            flex: 1;
+        }
+
+        .add-student {
+            margin-top: 15px;
+        }
+
+        /* Delete Options Styles */
+        .delete-options {
+            margin-top: 20px;
+            background: rgba(239, 68, 68, 0.05);
+            padding: 20px;
+            border-radius: var(--radius);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .delete-option {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .delete-option input[type="radio"] {
+            width: auto;
+        }
+
+        .delete-option label {
+            margin-bottom: 0;
+            font-weight: normal;
+        }
+
+        /* JSON Actions Styles */
+        .json-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Toast Notification Styles */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 26px;
+            background-color: var(--success-color);
+            color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            opacity: 0;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 400px;
+            animation: slideInRight 0.3s ease, slideOutRight 0.3s ease 2.7s forwards;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, var(--danger-color), var(--active-absent));
+        }
+
+        .toast.warning {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+            color: white;
+        }
+
+        .toast.info {
+            background: linear-gradient(135deg, var(--info-color), #2563eb);
+        }
+
+        .toast i {
+            font-size: 20px;
+        }
+
+        /* Stats Container Styles */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .stat-card:hover::before {
+            transform: translateX(0);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 15px;
+            animation: pulse 2s infinite;
+        }
+
+        .stat-icon.present {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .stat-icon.absent {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .stat-icon.school {
+            background: rgba(74, 108, 247, 0.1);
+            color: var(--primary-color);
+        }
+
+        .stat-icon.class {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+       .stat-value {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 5px 0;
+    background: linear-gradient(45deg, var(--primary-color), var(--primary-light));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+        .stat-label {
+            color: var(--text-color);
+            opacity: 0.8;
+            font-size: 14px;
+        }
+
+        /* Chart Container Styles */
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            margin-top: 30px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.6s ease;
+        }
+
+        /* Calendar Container Styles */
+        .calendar-container {
+            margin-top: 20px;
+        }
+
+        /* Code Block Styles */
+        .code-block {
+            background-color: rgba(30, 41, 59, 0.5);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            border-left: 4px solid var(--primary-color);
+            position: relative;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 300px;
+            overflow-y: auto;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .code-toolbar {
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .code-block:hover .copy-btn {
+            opacity: 1;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .copy-btn.copied {
+            background: var(--success-color);
+            animation: bounce 0.5s;
+        }
+
+        /* Datepicker Styles */
+        .datepicker {
+            text-align: right;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .menu {
+                flex-direction: column;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .student-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .student-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .json-actions {
+                flex-direction: column;
+            }
+            
+            .json-actions button {
+                width: 100%;
+            }
+        }
+
+        /* Spinner Styles */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Scrollbar Styles */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-light);
+        }
+
+        /* Tooltip Styles */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 120px;
+            background-color: var(--dark-color);
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            right: 50%;
+            transform: translateX(50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .tooltip .tooltiptext::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            right: 50%;
+            margin-right: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--dark-color) transparent transparent transparent;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Tabs Styles */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab {
+            padding: 12px 22px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .tab:hover {
+            color: var(--primary-color);
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            transform: translateY(-20px);
+            transition: transform 0.3s;
+            position: relative;
+            animation: modalAppear 0.3s ease;
+        }
+
+        @keyframes modalAppear {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-color);
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            color: var(--primary-color);
+            transform: rotate(90deg);
+        }
+
+        /* Search Box Styles */
+        .search-box {
+            display: flex;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .search-box input {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+            border-right: none;
+        }
+
+        .search-box button {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        /* Badge Styles */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: var(--primary-color);
+            color: white;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .badge-success {
+            background: var(--success-color);
+        }
+
+        .badge-danger {
+            background: var(--danger-color);
+        }
+
+        .badge-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        /* Empty State Styles */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-color);
+            opacity: 0.7;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .empty-state i {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            opacity: 0.5;
+            animation: pulse 3s infinite;
+        }
+
+        /* School-themed Animations */
+        @keyframes schoolBell {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(15deg); }
+            50% { transform: rotate(-15deg); }
+            75% { transform: rotate(10deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .school-bell {
+            animation: schoolBell 2s infinite;
+        }
+
+        @keyframes bookOpen {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(20deg); }
+            100% { transform: rotateY(0deg); }
+        }
+
+        .book-open {
+            animation: bookOpen 4s infinite;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(74, 108, 247, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        /* Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .content:not(.hidden), .content:not(.hidden) * {
+                visibility: visible;
+            }
+            .content:not(.hidden) {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .btn, .menu, header .header-actions {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated School Stickers -->
+    <div class="sticker sticker-1">📚</div>
+    <div class="sticker sticker-2">🎓</div>
+    <div class="sticker sticker-3">✏️</div>
+    <div class="sticker sticker-4">🏫</div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">ح</div>
+                <h1>سیستم هوشمند حضور و غیاب مدارس</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-outline" id="printBtn">
+                    <i class="fas fa-print"></i> چاپ
+                </button>
+                <button class="btn btn-primary" id="themeToggle">
+                    <i class="fas fa-moon"></i> تغییر تم
+                </button>
+            </div>
+        </header>
+
+        <div class="menu">
+            <button data-section="dashboard" class="active">
+                <i class="fas fa-tachometer-alt"></i> داشبورد
+            </button>
+            <button data-section="addSchool">
+                <i class="fas fa-school"></i> ثبت مدرسه و کلاس
+            </button>
+            <button data-section="attendance">
+                <i class="fas fa-clipboard-check"></i> حضور و غیاب
+            </button>
+            <button data-section="viewAttendance">
+                <i class="fas fa-list"></i> گزارشات حضور
+            </button>
+            <button data-section="searchAttendance">
+                <i class="fas fa-search"></i> جستجوی پیشرفته
+            </button>
+            <button data-section="deleteData">
+                <i class="fas fa-trash"></i> حذف اطلاعات
+            </button>
+            <button data-section="dataManagement">
+                <i class="fas fa-database"></i> پشتیبان‌گیری
+            </button>
+            <button data-section="about">
+                <i class="fas fa-info-circle"></i> درباره برنامه
+            </button>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div class="content" id="dashboard">
+            <h2><i class="fas fa-tachometer-alt"></i> داشبورد مدیریت حضور و غیاب</h2>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon school">
+                        <i class="fas fa-school"></i>
+                    </div>
+                    <div class="stat-value" id="schoolsCount">0</div>
+                    <div class="stat-label">مدرسه ثبت شده</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon class">
+                        <i class="fas fa-chalkboard"></i>
+                    </div>
+                    <div class="stat-value" id="classesCount">0</div>
+                    <div class="stat-label">کلاس ثبت شده</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon present">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-value" id="presentCount">0</div>
+                    <div class="stat-label">حضور ثبت شده</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon absent">
+                        <i class="fas fa-user-times"></i>
+                    </div>
+                    <div class="stat-value" id="absentCount">0</div>
+                    <div class="stat-label">غیبت ثبت شده</div>
+                </div>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="attendanceChart">نمودار حضور و غیاب</div>
+                <div class="tab" data-tab="recentActivity">آخرین فعالیت‌ها</div>
+            </div>
+            
+            <div id="attendanceChart" class="tab-content">
+                <div class="chart-container">
+                    <canvas id="attendanceChartCanvas"></canvas>
+                </div>
+            </div>
+            
+            <div id="recentActivity" class="tab-content hidden">
+                <div class="content">
+                    <h3>آخرین ثبت‌های حضور و غیاب</h3>
+                    <div id="recentAttendanceList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add School Section -->
+        <div class="content hidden" id="addSchool">
+            <h2><i class="fas fa-school"></i> ثبت مدرسه و دانش آموزان</h2>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="schoolName"><i class="fas fa-building"></i> نام مدرسه:</label>
+                    <input type="text" id="schoolName" placeholder="نام مدرسه را وارد کنید">
+                </div>
+                <div class="form-group">
+                    <label for="className"><i class="fas fa-chalkboard"></i> نام کلاس:</label>
+                    <input type="text" id="className" placeholder="نام کلاس را وارد کنید">
+                </div>
+            </div>
+            
+            <div class="student-inputs">
+                <h3><i class="fas fa-users"></i> لیست دانش آموزان:</h3>
+                <div id="studentInputsContainer">
+                    <div class="student-input">
+                        <input type="text" class="studentName" placeholder="نام دانش آموز">
+                        <button class="btn btn-danger btn-sm remove-student" disabled>
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <button class="btn btn-info add-student" id="addStudentBtn">
+                    <i class="fas fa-plus"></i> افزودن دانش آموز
+                </button>
+            </div>
+            
+            <button class="btn btn-primary" id="saveSchoolBtn">
+                <i class="fas fa-save"></i> ذخیره اطلاعات
+            </button>
+        </div>
+
+        <!-- Attendance Section -->
+        <div class="content hidden" id="attendance">
+            <h2><i class="fas fa-clipboard-check"></i> ثبت حضور و غیاب</h2>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="attSchoolName"><i class="fas fa-building"></i> نام مدرسه:</label>
+                    <input type="text" id="attSchoolName" placeholder="نام مدرسه را وارد کنید" list="schoolsList">
+                    <datalist id="schoolsList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label for="attClassName"><i class="fas fa-chalkboard"></i> نام کلاس:</label>
+                    <input type="text" id="attClassName" placeholder="نام کلاس را وارد کنید" list="classesList">
+                    <datalist id="classesList"></datalist>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="teacherName"><i class="fas fa-chalkboard-teacher"></i> نام معلم:</label>
+                    <input type="text" id="teacherName" placeholder="نام معلم را وارد کنید">
+                </div>
+                <div class="form-group">
+                    <label for="attDate"><i class="fas fa-calendar-alt"></i> تاریخ:</label>
+                    <input type="text" id="attDate" placeholder="تاریخ را به هر فرمتی وارد کنید">
+                </div>
+            </div>
+            
+            <div id="attendanceList" class="student-list">
+                <div class="empty-state">
+                    <i class="fas fa-users-slash"></i>
+                    <p>لطفاً ابتدا مدرسه و کلاس را انتخاب کنید</p>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" id="saveAttendanceBtn">
+                <i class="fas fa-save"></i> ذخیره حضور و غیاب
+            </button>
+        </div>
+
+        <!-- View Attendance Section -->
+        <div class="content hidden" id="viewAttendance">
+            <h2><i class="fas fa-list"></i> گزارشات حضور و غیاب</h2>
+            
+            <div class="search-box">
+                <input type="text" id="searchAttendanceInput" placeholder="جستجو بر اساس مدرسه، کلاس یا تاریخ...">
+                <button class="btn btn-primary" id="searchAttendanceBtn">
+                    <i class="fas fa-search"></i> جستجو
+                </button>
+            </div>
+            
+            <div id="viewAttendanceList">
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <p>هیچ اطلاعاتی برای نمایش وجود ندارد</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Data Section -->
+        <div class="content hidden" id="deleteData">
+            <h2><i class="fas fa-trash"></i> مدیریت اطلاعات سیستم</h2>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="delSchoolName"><i class="fas fa-building"></i> نام مدرسه:</label>
+                    <input type="text" id="delSchoolName" placeholder="نام مدرسه را وارد کنید" list="delSchoolsList">
+                    <datalist id="delSchoolsList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label for="delClassName"><i class="fas fa-chalkboard"></i> نام کلاس:</label>
+                    <input type="text" id="delClassName" placeholder="نام کلاس را وارد کنید" list="delClassesList">
+                    <datalist id="delClassesList"></datalist>
+                </div>
+            </div>
+            
+            <div class="delete-options">
+                <h3><i class="fas fa-cog"></i> نوع عملیات:</h3>
+                <div class="delete-option">
+                    <input type="radio" name="deleteType" id="deleteAll" value="all" checked>
+                    <label for="deleteAll">حذف تمام اطلاعات این کلاس</label>
+                </div>
+                <div class="delete-option">
+                    <input type="radio" name="deleteType" id="deleteStudents" value="students">
+                    <label for="deleteStudents">حذف لیست دانش آموزان</label>
+                </div>
+                <div class="delete-option">
+                    <input type="radio" name="deleteType" id="deleteAttendance" value="attendance">
+                    <label for="deleteAttendance">حذف اطلاعات حضور و غیاب</label>
+                </div>
+                <div class="delete-option hidden" id="specificStudentDiv">
+                    <label for="specificStudent"><i class="fas fa-user"></i> نام دانش آموز مورد نظر:</label>
+                    <input type="text" id="specificStudent" placeholder="نام دانش آموز را وارد کنید" list="studentsList">
+                    <datalist id="studentsList"></datalist>
+                </div>
+                <div class="delete-option hidden" id="specificDateDiv">
+                    <label for="specificDate"><i class="fas fa-calendar"></i> تاریخ مورد نظر:</label>
+                    <input type="text" id="specificDate" placeholder="تاریخ را به هر فرمتی وارد کنید">
+                </div>
+            </div>
+            
+            <button class="btn btn-danger" id="deleteDataBtn">
+                <i class="fas fa-trash"></i> حذف اطلاعات
+            </button>
+        </div>
+
+        <!-- Search Attendance Section -->
+        <div class="content hidden" id="searchAttendance">
+            <h2><i class="fas fa-search"></i> جستجوی پیشرفته حضور و غیاب</h2>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="searchSchoolName"><i class="fas fa-building"></i> نام مدرسه:</label>
+                    <input type="text" id="searchSchoolName" placeholder="نام مدرسه را وارد کنید" list="searchSchoolsList">
+                    <datalist id="searchSchoolsList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label for="searchClassName"><i class="fas fa-chalkboard"></i> نام کلاس:</label>
+                    <input type="text" id="searchClassName" placeholder="نام کلاس را وارد کنید" list="searchClassesList">
+                    <datalist id="searchClassesList"></datalist>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="searchTeacherName"><i class="fas fa-chalkboard-teacher"></i> نام معلم:</label>
+                    <input type="text" id="searchTeacherName" placeholder="نام معلم را وارد کنید">
+                </div>
+                <div class="form-group">
+                    <label for="searchDate"><i class="fas fa-calendar-alt"></i> تاریخ:</label>
+                    <input type="text" id="searchDate" placeholder="تاریخ را به هر فرمتی وارد کنید">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="searchStudentName"><i class="fas fa-user-graduate"></i> نام دانش آموز:</label>
+                <input type="text" id="searchStudentName" placeholder="نام دانش آموز را وارد کنید">
+            </div>
+            
+            <div class="form-group">
+                <label for="searchStatus"><i class="fas fa-clipboard-check"></i> وضعیت حضور:</label>
+                <select id="searchStatus">
+                    <option value="all">همه وضعیت‌ها</option>
+                    <option value="present">فقط حاضرین</option>
+                    <option value="absent">فقط غایبین</option>
+                </select>
+            </div>
+            
+            <button class="btn btn-primary" id="searchAttendanceBtn2">
+                <i class="fas fa-search"></i> جستجو
+            </button>
+            
+            <div id="searchResults" class="student-list" style="margin-top: 30px;">
+                <div class="empty-state">
+                    <i class="fas fa-search"></i>
+                    <p>لطفاً معیارهای جستجو را وارد کنید</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Management Section -->
+        <div class="content hidden" id="dataManagement">
+            <h2><i class="fas fa-database"></i> مدیریت داده‌ها و پشتیبان‌گیری</h2>
+            
+            <div class="json-actions">
+                <button class="btn btn-primary" id="downloadDataBtn">
+                    <i class="fas fa-download"></i> دانلود اطلاعات
+                </button>
+                <button class="btn btn-info" id="uploadDataBtn">
+                    <i class="fas fa-upload"></i> آپلود اطلاعات
+                </button>
+                <button class="btn btn-danger" id="clearDataBtn">
+                    <i class="fas fa-trash"></i> پاک کردن تمام داده‌ها
+                </button>
+                <input type="file" id="jsonFileInput" accept=".json" style="display: none;">
+            </div>
+            
+            <div class="form-group" style="margin-top: 20px;">
+                <label for="jsonData"><i class="fas fa-code"></i> داده‌های JSON:</label>
+                <textarea id="jsonData" rows="10" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--card-bg); color: var(--text-color); font-family: monospace;"></textarea>
+            </div>
+            
+            <button class="btn btn-primary" id="importDataBtn">
+                <i class="fas fa-file-import"></i> وارد کردن داده‌ها
+            </button>
+        </div>
+
+        <!-- About Section -->
+        <div class="content about hidden" id="about">
+            <h2><i class="fas fa-info-circle"></i> درباره برنامه</h2>
+            
+            <div class="about-content">
+                <img src="https://ui-avatars.com/api/?name=علیرضا+باباعلی&background=4361ee&color=fff&size=150" alt="علیرضا باباعلی">
+                
+                <p>این برنامه توسط <strong>علیرضا باباعلی</strong> توسعه داده شده است.</p>
+                <p>سیستم حضور و غیاب هوشمند مدارس یک راهکار جامع برای مدیریت حضور و غیاب دانش آموزان در مدارس می‌باشد.</p>
+                
+                <div class="content" style="margin: 20px 0; background: rgba(67, 97, 238, 0.05);">
+                    <h3><i class="fas fa-envelope"></i> اطلاعات تماس</h3>
+                    <p><strong>ایمیل:</strong> alirezababaali2321@gmail.com</p>
+                    <p><strong>تلفن:</strong> 09123456789</p>
+                </div>
+                
+                <div class="content" style="margin: 20px 0; background: rgba(67, 97, 238, 0.05);">
+                    <h3><i class="fas fa-info-circle"></i> ویژگی‌های برنامه</h3>
+                    <ul style="list-style-type: none; padding-right: 20px;">
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> مدیریت مدارس و کلاس‌ها</li>
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> ثبت حضور و غیاب دانش آموزان</li>
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> گزارشات جامع و نمودارهای تحلیلی</li>
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> جستجوی پیشرفته با فیلترهای مختلف</li>
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> پشتیبان‌گیری و بازیابی اطلاعات</li>
+                        <li><i class="fas fa-check-circle" style="color: var(--success-color);"></i> رابط کاربری زیبا و واکنش‌گرا</li>
+                    </ul>
+                </div>
+                
+                <div class="content" style="margin: 20px 0; background: rgba(67, 97, 238, 0.05);">
+                    <h3><i class="fas fa-code-branch"></i> نسخه برنامه</h3>
+                    <p>نسخه فعلی: <strong>2.0.0</strong></p>
+                    <p>تاریخ انتشار: <strong>1402/10/15</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div class="toast" id="toast">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMessage">عملیات با موفقیت انجام شد</span>
+        </div>
+
+        <!-- Confirmation Modal -->
+        <div class="modal" id="confirmModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">تایید عملیات</h3>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p id="modalMessage">آیا از انجام این عمل مطمئن هستید؟</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" id="cancelModalBtn">انصراف</button>
+                    <button class="btn btn-danger" id="confirmModalBtn">تایید</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        themeToggle.addEventListener('click', () => {
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i> تغییر به حالت دارک';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i> تغییر به حالت روشن';
+            }
+        });
+
+        // Apply saved theme
+        if (localStorage.getItem('theme') === 'dark') {
+            body.setAttribute('data-theme', 'dark');
+            themeToggle.innerHTML = '<i class="fas fa-sun"></i> تغییر به حالت روشن';
+        }
+
+        // Loading overlay functions
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.className = 'toast';
+            
+            // Set icon based on type
+            let icon = 'fa-check-circle';
+            if (type === 'error') icon = 'fa-exclamation-circle';
+            if (type === 'warning') icon = 'fa-exclamation-triangle';
+            if (type === 'info') icon = 'fa-info-circle';
+            
+            toast.innerHTML = `<i class="fas ${icon}"></i> <span id="toastMessage">${message}</span>`;
+            
+            toast.classList.add(type);
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Menu Navigation
+        const menuButtons = document.querySelectorAll('.menu button');
+        const contentSections = document.querySelectorAll('.content');
+        
+        menuButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Update active state
+                menuButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                // Show selected section
+                const sectionId = button.getAttribute('data-section');
+                contentSections.forEach(section => {
+                    section.classList.add('hidden');
+                });
+                
+                document.getElementById(sectionId).classList.remove('hidden');
+                
+                // Special actions for certain sections
+                if (sectionId === 'viewAttendance') {
+                    displayAllAttendance();
+                } else if (sectionId === 'dataManagement') {
+                    updateJsonDataView();
+                } else if (sectionId === 'dashboard') {
+                    updateDashboardStats();
+                    renderAttendanceChart();
+                    loadRecentActivity();
+                } else if (sectionId === 'addSchool') {
+                    updateSchoolsAndClassesLists();
+                } else if (sectionId === 'attendance') {
+                    updateSchoolsAndClassesLists();
+                } else if (sectionId === 'deleteData') {
+                    updateSchoolsAndClassesLists();
+                } else if (sectionId === 'searchAttendance') {
+                    updateSchoolsAndClassesLists();
+                }
+            });
+        });
+
+        // Tab Navigation
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show selected content
+                tabContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+                
+                document.getElementById(tabId).classList.remove('hidden');
+            });
+        });
+
+        // Initialize Data
+        let schoolData = JSON.parse(localStorage.getItem('schoolData')) || {};
+        
+        // Save data to both localStorage and update JSON view
+        function saveData() {
+            localStorage.setItem('schoolData', JSON.stringify(schoolData));
+            updateJsonDataView();
+            updateSchoolsAndClassesLists();
+            updateDashboardStats();
+        }
+        
+        // Update JSON data view in data management section
+        function updateJsonDataView() {
+            document.getElementById('jsonData').value = JSON.stringify(schoolData, null, 2);
+        }
+
+        // Update dashboard statistics
+        function updateDashboardStats() {
+            let schoolsCount = 0;
+            let classesCount = 0;
+            let presentCount = 0;
+            let absentCount = 0;
+            
+            for (const school in schoolData) {
+                schoolsCount++;
+                for (const className in schoolData[school]) {
+                    classesCount++;
+                    const attendance = schoolData[school][className].attendance;
+                    
+                    for (const date in attendance) {
+                        const records = attendance[date].records;
+                        
+                        for (const student in records) {
+                            if (records[student]) {
+                                presentCount++;
+                            } else {
+                                absentCount++;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            document.getElementById('schoolsCount').textContent = schoolsCount;
+            document.getElementById('classesCount').textContent = classesCount;
+            document.getElementById('presentCount').textContent = presentCount;
+            document.getElementById('absentCount').textContent = absentCount;
+        }
+
+        // Render attendance chart
+        let attendanceChart = null;
+        
+        function renderAttendanceChart() {
+            const ctx = document.getElementById('attendanceChartCanvas').getContext('2d');
+            
+            // Prepare data for chart
+            const dates = [];
+            const presentData = [];
+            const absentData = [];
+            
+            // Get last 7 days data
+            const today = new PersianDate();
+            for (let i = 6; i >= 0; i--) {
+                const date = today.clone().subtract('day', i);
+                const dateStr = date.format('YYYY/MM/DD');
+                dates.push(dateStr);
+                
+                let present = 0;
+                let absent = 0;
+                
+                for (const school in schoolData) {
+                    for (const className in schoolData[school]) {
+                        const attendance = schoolData[school][className].attendance[dateStr];
+                        if (attendance) {
+                            for (const student in attendance.records) {
+                                if (attendance.records[student]) {
+                                    present++;
+                                } else {
+                                    absent++;
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                presentData.push(present);
+                absentData.push(absent);
+            }
+            
+            // Destroy previous chart if exists
+            if (attendanceChart) {
+                attendanceChart.destroy();
+            }
+            
+            // Create new chart
+            attendanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dates,
+                    datasets: [
+                        {
+                            label: 'حاضرین',
+                            data: presentData,
+                            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'غایبین',
+                            data: absentData,
+                            backgroundColor: 'rgba(239, 68, 68, 0.7)',
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'تعداد دانش آموزان'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'تاریخ'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            rtl: true
+                        },
+                        tooltip: {
+                            rtl: true,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load recent activity
+        function loadRecentActivity() {
+            const recentAttendanceList = document.getElementById('recentAttendanceList');
+            recentAttendanceList.innerHTML = '';
+            
+            if (Object.keys(schoolData).length === 0) {
+                recentAttendanceList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>هیچ فعالیتی ثبت نشده است</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Collect all attendance records
+            let allRecords = [];
+            
+            for (const school in schoolData) {
+                for (const className in schoolData[school]) {
+                    const attendance = schoolData[school][className].attendance;
+                    
+                    for (const date in attendance) {
+                        const teacher = attendance[date].teacher || 'نامشخص';
+                        const records = attendance[date].records;
+                        
+                        let presentCount = 0;
+                        let absentCount = 0;
+                        
+                        for (const student in records) {
+                            if (records[student]) {
+                                presentCount++;
+                            } else {
+                                absentCount++;
+                            }
+                        }
+                        
+                        allRecords.push({
+                            school,
+                            className,
+                            date,
+                            teacher,
+                            presentCount,
+                            absentCount
+                        });
+                    }
+                }
+            }
+            
+            // Sort by date (newest first)
+            allRecords.sort((a, b) => {
+                const dateA = new PersianDate(a.date).valueOf();
+                const dateB = new PersianDate(b.date).valueOf();
+                return dateB - dateA;
+            });
+            
+            // Display only last 5 records
+            const recentRecords = allRecords.slice(0, 5);
+            
+            if (recentRecords.length === 0) {
+                recentAttendanceList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>هیچ فعالیتی ثبت نشده است</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            recentRecords.forEach(record => {
+                const recordElement = document.createElement('div');
+                recordElement.className = 'content';
+                recordElement.style.marginBottom = '15px';
+                recordElement.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h3>${record.school} - ${record.className}</h3>
+                        <span class="badge">${record.date}</span>
+                    </div>
+                    <p style="margin-bottom: 10px;"><i class="fas fa-chalkboard-teacher"></i> معلم: ${record.teacher}</p>
+                    <div style="display: flex; gap: 15px;">
+                        <div style="display: flex; align-items: center;">
+                            <span class="status-indicator status-present"></span>
+                            <span>حاضر: ${record.presentCount}</span>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <span class="status-indicator status-absent"></span>
+                            <span>غایب: ${record.absentCount}</span>
+                        </div>
+                    </div>
+                `;
+                recentAttendanceList.appendChild(recordElement);
+            });
+        }
+
+        // Update schools and classes lists for datalist elements
+        function updateSchoolsAndClassesLists() {
+            const schoolsList = document.getElementById('schoolsList');
+            const classesList = document.getElementById('classesList');
+            const delSchoolsList = document.getElementById('delSchoolsList');
+            const delClassesList = document.getElementById('delClassesList');
+            const searchSchoolsList = document.getElementById('searchSchoolsList');
+            const searchClassesList = document.getElementById('searchClassesList');
+            const studentsList = document.getElementById('studentsList');
+            
+            // Clear existing options
+            schoolsList.innerHTML = '';
+            classesList.innerHTML = '';
+            delSchoolsList.innerHTML = '';
+            delClassesList.innerHTML = '';
+            searchSchoolsList.innerHTML = '';
+            searchClassesList.innerHTML = '';
+            studentsList.innerHTML = '';
+            
+            // Add schools to all school datalists
+            for (const school in schoolData) {
+                const option = document.createElement('option');
+                option.value = school;
+                schoolsList.appendChild(option.cloneNode(true));
+                delSchoolsList.appendChild(option.cloneNode(true));
+                searchSchoolsList.appendChild(option.cloneNode(true));
+                
+                // Add classes for each school
+                for (const className in schoolData[school]) {
+                    const classOption = document.createElement('option');
+                    classOption.value = className;
+                    classOption.dataset.school = school;
+                    classesList.appendChild(classOption.cloneNode(true));
+                    delClassesList.appendChild(classOption.cloneNode(true));
+                    searchClassesList.appendChild(classOption.cloneNode(true));
+                    
+                    // Add students to students list
+                    schoolData[school][className].students.forEach(student => {
+                        const studentOption = document.createElement('option');
+                        studentOption.value = student;
+                        studentOption.dataset.school = school;
+                        studentOption.dataset.class = className;
+                        studentsList.appendChild(studentOption);
+                    });
+                }
+            }
+        }
+
+        // Add School Section
+        const addStudentBtn = document.getElementById('addStudentBtn');
+        const studentInputsContainer = document.getElementById('studentInputsContainer');
+        const saveSchoolBtn = document.getElementById('saveSchoolBtn');
+        
+        addStudentBtn.addEventListener('click', () => {
+            const studentInput = document.createElement('div');
+            studentInput.className = 'student-input';
+            studentInput.innerHTML = `
+                <input type="text" class="studentName" placeholder="نام دانش آموز">
+                <button class="btn btn-danger btn-sm remove-student">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            studentInputsContainer.appendChild(studentInput);
+            
+            // Add event listener to remove button
+            studentInput.querySelector('.remove-student').addEventListener('click', () => {
+                studentInput.remove();
+            });
+        });
+        
+        saveSchoolBtn.addEventListener('click', () => {
+            const schoolName = document.getElementById('schoolName').value.trim();
+            const className = document.getElementById('className').value.trim();
+            
+            if (!schoolName || !className) {
+                showToast('لطفاً نام مدرسه و کلاس را وارد کنید.', 'error');
+                return;
+            }
+            
+            const studentNames = Array.from(document.querySelectorAll('.studentName'))
+                .map(input => input.value.trim())
+                .filter(name => name !== '');
+            
+            if (studentNames.length === 0) {
+                showToast('لطفاً حداقل یک دانش آموز وارد کنید.', 'error');
+                return;
+            }
+            
+            // Check for duplicate students
+            const uniqueStudents = [...new Set(studentNames)];
+            if (uniqueStudents.length !== studentNames.length) {
+                showToast('نام دانش آموزان تکراری است. لطفاً نام‌های منحصر به فرد وارد کنید.', 'error');
+                return;
+            }
+            
+            // Initialize school if not exists
+            if (!schoolData[schoolName]) {
+                schoolData[schoolName] = {};
+            }
+            
+            // Initialize class if not exists
+            if (!schoolData[schoolName][className]) {
+                schoolData[schoolName][className] = {
+                    students: [],
+                    attendance: {}
+                };
+            }
+            
+            // Add students (avoid duplicates)
+            studentNames.forEach(student => {
+                if (!schoolData[schoolName][className].students.includes(student)) {
+                    schoolData[schoolName][className].students.push(student);
+                }
+            });
+            
+            // Save data
+            saveData();
+            
+            showToast('اطلاعات مدرسه و دانش آموزان با موفقیت ذخیره شد.');
+            
+            // Clear inputs
+            document.getElementById('schoolName').value = '';
+            document.getElementById('className').value = '';
+            studentInputsContainer.innerHTML = `
+                <div class="student-input">
+                    <input type="text" class="studentName" placeholder="نام دانش آموز">
+                    <button class="btn btn-danger btn-sm remove-student" disabled>
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+        });
+
+        // Attendance Section
+        const attSchoolName = document.getElementById('attSchoolName');
+        const attClassName = document.getElementById('attClassName');
+        const teacherName = document.getElementById('teacherName');
+        const attDate = document.getElementById('attDate');
+        const attendanceList = document.getElementById('attendanceList');
+        const saveAttendanceBtn = document.getElementById('saveAttendanceBtn');
+        
+        attSchoolName.addEventListener('input', loadClassStudents);
+        attClassName.addEventListener('input', loadClassStudents);
+        
+        function loadClassStudents() {
+            const school = attSchoolName.value.trim();
+            const className = attClassName.value.trim();
+            
+            if (!school || !className || !schoolData[school] || !schoolData[school][className]) {
+                attendanceList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-users-slash"></i>
+                        <p>هیچ دانش آموزی یافت نشد. لطفاً ابتدا مدرسه و کلاس را ثبت کنید.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const students = schoolData[school][className].students;
+            
+            if (students.length === 0) {
+                attendanceList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-users-slash"></i>
+                        <p>هیچ دانش آموزی در این کلاس ثبت نشده است.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            attendanceList.innerHTML = '';
+            
+            students.forEach(student => {
+                const studentItem = document.createElement('div');
+                studentItem.className = 'student-item';
+                studentItem.innerHTML = `
+                    <div class="student-info">
+                        <div class="student-avatar">${student.charAt(0)}</div>
+                        <span>${student}</span>
+                    </div>
+                    <div class="student-actions">
+                        <button class="btn btn-sm present-btn" data-student="${student}">
+                            <i class="fas fa-check"></i> حاضر
+                        </button>
+                        <button class="btn btn-sm absent-btn" data-student="${student}">
+                            <i class="fas fa-times"></i> غایب
+                        </button>
+                    </div>
+                `;
+                attendanceList.appendChild(studentItem);
+            });
+        }
+        
+        // Handle attendance button clicks
+        attendanceList.addEventListener('click', (e) => {
+            if (e.target.classList.contains('present-btn') || e.target.closest('.present-btn')) {
+                const btn = e.target.classList.contains('present-btn') ? e.target : e.target.closest('.present-btn');
+                // Toggle present button
+                btn.classList.add('active');
+                btn.nextElementSibling.classList.remove('active');
+            } else if (e.target.classList.contains('absent-btn') || e.target.closest('.absent-btn')) {
+                const btn = e.target.classList.contains('absent-btn') ? e.target : e.target.closest('.absent-btn');
+                // Toggle absent button
+                btn.classList.add('active');
+                btn.previousElementSibling.classList.remove('active');
+            }
+        });
+        
+        saveAttendanceBtn.addEventListener('click', () => {
+            const school = attSchoolName.value.trim();
+            const className = attClassName.value.trim();
+            const teacher = teacherName.value.trim();
+            const dateInput = attDate.value.trim();
+            
+            if (!school || !className || !dateInput) {
+                showToast('لطفاً نام مدرسه، کلاس و تاریخ را وارد کنید.', 'error');
+                return;
+            }
+            
+            if (!schoolData[school] || !schoolData[school][className]) {
+                showToast('مدرسه یا کلاس مورد نظر یافت نشد.', 'error');
+                return;
+            }
+            
+            // Initialize attendance for this date if not exists
+            if (!schoolData[school][className].attendance[dateInput]) {
+                schoolData[school][className].attendance[dateInput] = {
+                    teacher: teacher,
+                    records: {}
+                };
+            } else {
+                // Update teacher name if already exists
+                schoolData[school][className].attendance[dateInput].teacher = teacher;
+            }
+            
+            // Get all student items
+            const studentItems = document.querySelectorAll('.student-item');
+            let hasSelection = false;
+            
+            // Process each student
+            studentItems.forEach(item => {
+                const studentName = item.querySelector('.student-info span').textContent;
+                const presentBtn = item.querySelector('.present-btn');
+                const absentBtn = item.querySelector('.absent-btn');
+                
+                // Determine status based on which button is active
+                if (presentBtn.classList.contains('active')) {
+                    schoolData[school][className].attendance[dateInput].records[studentName] = true;
+                    hasSelection = true;
+                } else if (absentBtn.classList.contains('active')) {
+                    schoolData[school][className].attendance[dateInput].records[studentName] = false;
+                    hasSelection = true;
+                } else {
+                    // Default to absent if no button is selected
+                    schoolData[school][className].attendance[dateInput].records[studentName] = false;
+                }
+            });
+            
+            if (!hasSelection) {
+                showToast('لطفاً وضعیت حداقل یک دانش آموز را مشخص کنید.', 'error');
+                return;
+            }
+            
+            // Save data
+            saveData();
+            
+            showToast('حضور و غیاب با موفقیت ثبت شد.');
+            
+            // Clear inputs
+            attSchoolName.value = '';
+            attClassName.value = '';
+            teacherName.value = '';
+            attDate.value = '';
+            attendanceList.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-users-slash"></i>
+                    <p>لطفاً ابتدا مدرسه و کلاس را انتخاب کنید</p>
+                </div>
+            `;
+        });
+
+        // View Attendance Section
+        function displayAllAttendance(searchQuery = '') {
+            const viewAttendanceList = document.getElementById('viewAttendanceList');
+            viewAttendanceList.innerHTML = '';
+            
+            if (Object.keys(schoolData).length === 0) {
+                viewAttendanceList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>هیچ اطلاعاتی ثبت نشده است.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let hasResults = false;
+            
+            for (const school in schoolData) {
+                for (const className in schoolData[school]) {
+                    const classData = schoolData[school][className];
+                    const attendanceDates = Object.keys(classData.attendance);
+                    
+                    if (attendanceDates.length === 0) {
+                        continue;
+                    }
+                    
+                    attendanceDates.forEach(date => {
+                        const attendanceData = classData.attendance[date];
+                        const teacher = attendanceData.teacher || 'نامشخص';
+                        
+                        // Filter by search query if provided
+                        const searchStr = `${school} ${className} ${date} ${teacher}`.toLowerCase();
+                        if (searchQuery && !searchStr.includes(searchQuery.toLowerCase())) {
+                            return;
+                        }
+                        
+                        hasResults = true;
+                        
+                        const schoolSection = document.createElement('div');
+                        schoolSection.className = 'content';
+                        schoolSection.style.marginBottom = '20px';
+                        
+                        let tableHTML = `
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                <h3>مدرسه: ${school} - کلاس: ${className}</h3>
+                                <div>
+                                    <span class="badge" style="margin-left: 10px;">${date}</span>
+                                    <span class="badge">${teacher}</span>
+                                </div>
+                            </div>
+                            <div style="overflow-x: auto;">
+                                <table class="attendance-table">
+                                    <thead>
+                                        <tr>
+                                            <th>نام دانش آموز</th>
+                                            <th>وضعیت</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                        `;
+                        
+                        for (const student in attendanceData.records) {
+                            const status = attendanceData.records[student] ? 'حاضر' : 'غایب';
+                            const statusClass = attendanceData.records[student] ? 'present' : 'absent';
+                            tableHTML += `
+                                <tr>
+                                    <td>${student}</td>
+                                    <td>
+                                        <span class="status-indicator status-${statusClass}"></span>
+                                        ${status}
+                                    </td>
+                                </tr>
+                            `;
+                        }
+                        
+                        tableHTML += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        `;
+                        
+                        schoolSection.innerHTML = tableHTML;
+                        viewAttendanceList.appendChild(schoolSection);
+                    });
+                }
+            }
+            
+            if (!hasResults) {
+                viewAttendanceList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <p>هیچ نتیجه‌ای یافت نشد</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Search in view attendance
+        const searchAttendanceInput = document.getElementById('searchAttendanceInput');
+        const searchAttendanceBtn = document.getElementById('searchAttendanceBtn');
+        
+        searchAttendanceInput.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') {
+                displayAllAttendance(searchAttendanceInput.value.trim());
+            }
+        });
+        
+        searchAttendanceBtn.addEventListener('click', () => {
+            displayAllAttendance(searchAttendanceInput.value.trim());
+        });
+
+        // Delete Data Section
+        const deleteTypeRadios = document.querySelectorAll('input[name="deleteType"]');
+        const specificStudentDiv = document.getElementById('specificStudentDiv');
+        const specificDateDiv = document.getElementById('specificDateDiv');
+        const deleteDataBtn = document.getElementById('deleteDataBtn');
+        
+        deleteTypeRadios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                specificStudentDiv.classList.add('hidden');
+                specificDateDiv.classList.add('hidden');
+                
+                if (radio.value === 'students') {
+                    specificStudentDiv.classList.remove('hidden');
+                } else if (radio.value === 'attendance') {
+                    specificDateDiv.classList.remove('hidden');
+                }
+            });
+        });
+        
+        deleteDataBtn.addEventListener('click', () => {
+            const school = document.getElementById('delSchoolName').value.trim();
+            const className = document.getElementById('delClassName').value.trim();
+            const deleteType = document.querySelector('input[name="deleteType"]:checked').value;
+            
+            if (!school || !className) {
+                showToast('لطفاً نام مدرسه و کلاس را وارد کنید.', 'error');
+                return;
+            }
+            
+            if (!schoolData[school] || !schoolData[school][className]) {
+                showToast('مدرسه یا کلاس مورد نظر یافت نشد.', 'error');
+                return;
+            }
+            
+            // Show confirmation modal
+            showConfirmModal(
+                'تایید حذف اطلاعات',
+                'آیا از حذف این اطلاعات مطمئن هستید؟ این عمل قابل بازگشت نیست.',
+                () => {
+                    if (deleteType === 'all') {
+                        // Delete entire class
+                        delete schoolData[school][className];
+                        
+                        // If no classes left in school, delete school too
+                        if (Object.keys(schoolData[school]).length === 0) {
+                            delete schoolData[school];
+                        }
+                        
+                        showToast('تمام اطلاعات کلاس با موفقیت حذف شد.');
+                    } else if (deleteType === 'students') {
+                        const studentName = document.getElementById('specificStudent').value.trim();
+                        
+                        if (studentName) {
+                            // Delete specific student
+                            const index = schoolData[school][className].students.indexOf(studentName);
+                            if (index !== -1) {
+                                schoolData[school][className].students.splice(index, 1);
+                                
+                                // Also remove from all attendance records
+                                for (const date in schoolData[school][className].attendance) {
+                                    if (schoolData[school][className].attendance[date].records[studentName]) {
+                                        delete schoolData[school][className].attendance[date].records[studentName];
+                                    }
+                                }
+                                
+                                showToast(`دانش آموز ${studentName} با موفقیت حذف شد.`);
+                            } else {
+                                showToast('دانش آموز مورد نظر یافت نشد.', 'error');
+                                return;
+                            }
+                        } else {
+                            // Delete all students
+                            schoolData[school][className].students = [];
+                            
+                            // Also remove all attendance records
+                            schoolData[school][className].attendance = {};
+                            
+                            showToast('تمام دانش آموزان این کلاس با موفقیت حذف شدند.');
+                        }
+                    } else if (deleteType === 'attendance') {
+                        const dateInput = document.getElementById('specificDate').value.trim();
+                        
+                        if (dateInput) {
+                            // Delete specific date attendance
+                            if (schoolData[school][className].attendance[dateInput]) {
+                                delete schoolData[school][className].attendance[dateInput];
+                                showToast(`حضور و غیاب تاریخ ${dateInput} با موفقیت حذف شد.`);
+                            } else {
+                                showToast('تاریخ مورد نظر یافت نشد.', 'error');
+                                return;
+                            }
+                        } else {
+                            // Delete all attendance records
+                            schoolData[school][className].attendance = {};
+                            showToast('تمام اطلاعات حضور و غیاب این کلاس با موفقیت حذف شد.');
+                        }
+                    }
+                    
+                    // Save data
+                    saveData();
+                    
+                    // Clear inputs
+                    document.getElementById('delSchoolName').value = '';
+                    document.getElementById('delClassName').value = '';
+                    document.getElementById('specificStudent').value = '';
+                    document.getElementById('specificDate').value = '';
+                }
+            );
+        });
+
+        // Search Attendance Section
+        const searchAttendanceBtn2 = document.getElementById('searchAttendanceBtn2');
+        const searchResults = document.getElementById('searchResults');
+        
+        searchAttendanceBtn2.addEventListener('click', () => {
+            const school = document.getElementById('searchSchoolName').value.trim();
+            const className = document.getElementById('searchClassName').value.trim();
+            const teacher = document.getElementById('searchTeacherName').value.trim();
+            const dateInput = document.getElementById('searchDate').value.trim();
+            const studentName = document.getElementById('searchStudentName').value.trim();
+            const status = document.getElementById('searchStatus').value;
+            
+            if (!school || !className) {
+                showToast('لطفاً نام مدرسه و کلاس را وارد کنید.', 'error');
+                return;
+            }
+            
+            if (!schoolData[school] || !schoolData[school][className]) {
+                showToast('مدرسه یا کلاس مورد نظر یافت نشد.', 'error');
+                return;
+            }
+            
+            // Collect matching records
+            let matchingRecords = [];
+            const attendance = schoolData[school][className].attendance;
+            
+            for (const attDate in attendance) {
+                // Skip if date filter is specified and doesn't match
+                if (dateInput && attDate !== dateInput) continue;
+                
+                const attData = attendance[attDate];
+                
+                // Skip if teacher filter is specified and doesn't match
+                if (teacher && attData.teacher !== teacher) continue;
+                
+                // Check each student record
+                for (const student in attData.records) {
+                    // Skip if student name filter is specified and doesn't match
+                    if (studentName && !student.includes(studentName)) continue;
+                    
+                    // Skip if status filter is specified and doesn't match
+                    if (status === 'present' && !attData.records[student]) continue;
+                    if (status === 'absent' && attData.records[student]) continue;
+                    
+                    matchingRecords.push({
+                        date: attDate,
+                        teacher: attData.teacher,
+                        student,
+                        status: attData.records[student] ? 'حاضر' : 'غایب',
+                        statusClass: attData.records[student] ? 'present' : 'absent'
+                    });
+                }
+            }
+            
+            // Display results
+            if (matchingRecords.length === 0) {
+                searchResults.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <p>هیچ نتیجه‌ای یافت نشد</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Group by date
+            const groupedByDate = {};
+            matchingRecords.forEach(record => {
+                if (!groupedByDate[record.date]) {
+                    groupedByDate[record.date] = [];
+                }
+                groupedByDate[record.date].push(record);
+            });
+            
+            // Create result HTML
+            let resultHTML = '';
+            
+            for (const date in groupedByDate) {
+                const records = groupedByDate[date];
+                const teacher = records[0].teacher || 'نامشخص';
+                
+                resultHTML += `
+                    <div class="content" style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <h3>مدرسه: ${school} - کلاس: ${className}</h3>
+                            <div>
+                                <span class="badge" style="margin-left: 10px;">${date}</span>
+                                <span class="badge">${teacher}</span>
+                            </div>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table class="attendance-table">
+                                <thead>
+                                    <tr>
+                                        <th>نام دانش آموز</th>
+                                        <th>وضعیت</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+                
+                records.forEach(record => {
+                    resultHTML += `
+                        <tr>
+                            <td>${record.student}</td>
+                            <td>
+                                <span class="status-indicator status-${record.statusClass}"></span>
+                                ${record.status}
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                resultHTML += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            searchResults.innerHTML = resultHTML;
+        });
+
+        // Data Management Section - Fixed functionality
+        const downloadDataBtn = document.getElementById('downloadDataBtn');
+        const uploadDataBtn = document.getElementById('uploadDataBtn');
+        const clearDataBtn = document.getElementById('clearDataBtn');
+        const jsonFileInput = document.getElementById('jsonFileInput');
+        const importDataBtn = document.getElementById('importDataBtn');
+        
+        // Download JSON data - Fixed
+        downloadDataBtn.addEventListener('click', () => {
+            try {
+                const dataStr = JSON.stringify(schoolData, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = `school-attendance-data-${new PersianDate().format('YYYY-MM-DD')}.json`;
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+                
+                showToast('فایل JSON با موفقیت دانلود شد.');
+            } catch (error) {
+                showToast('خطا در ایجاد فایل دانلودی.', 'error');
+                console.error(error);
+            }
+        });
+        
+        // Upload JSON data - Fixed
+        uploadDataBtn.addEventListener('click', () => {
+            jsonFileInput.click();
+        });
+        
+        jsonFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const jsonData = JSON.parse(e.target.result);
+                    document.getElementById('jsonData').value = JSON.stringify(jsonData, null, 2);
+                    showToast('فایل JSON با موفقیت بارگذاری شد. برای وارد کردن داده‌ها دکمه "وارد کردن داده‌ها" را بزنید.', 'info');
+                } catch (error) {
+                    showToast('خطا در خواندن فایل JSON. لطفاً از صحت فایل مطمئن شوید.', 'error');
+                    console.error(error);
+                }
+            };
+            reader.readAsText(file);
+        });
+        
+        // Import data from JSON textarea - Fixed
+        importDataBtn.addEventListener('click', () => {
+            try {
+                const jsonData = document.getElementById('jsonData').value;
+                if (!jsonData.trim()) {
+                    showToast('لطفاً داده‌های JSON را وارد کنید.', 'error');
+                    return;
+                }
+                
+                const parsedData = JSON.parse(jsonData);
+                
+                showConfirmModal(
+                    'تایید وارد کردن داده‌ها',
+                    'آیا از وارد کردن این داده‌ها مطمئن هستید؟ داده‌های فعلی با این داده‌ها جایگزین خواهند شد.',
+                    () => {
+                        schoolData = parsedData;
+                        saveData();
+                        showToast('داده‌ها با موفقیت وارد شدند.');
+                    }
+                );
+            } catch (error) {
+                showToast('خطا در وارد کردن داده‌ها. لطفاً از صحت فرمت JSON مطمئن شوید.', 'error');
+                console.error(error);
+            }
+        });
+        
+        // Clear all data - Fixed
+        clearDataBtn.addEventListener('click', () => {
+            showConfirmModal(
+                'تایید پاک کردن تمام داده‌ها',
+                'آیا از پاک کردن تمام داده‌های سیستم مطمئن هستید؟ این عمل قابل بازگشت نیست.',
+                () => {
+                    schoolData = {};
+                    saveData();
+                    showToast('تمامی داده‌های سیستم با موفقیت پاک شدند.', 'warning');
+                }
+            );
+        });
+
+        // Print functionality
+        const printBtn = document.getElementById('printBtn');
+        
+        printBtn.addEventListener('click', () => {
+            // Get the current active section
+            const activeSection = document.querySelector('.content:not(.hidden)');
+            
+            if (activeSection) {
+                const printContent = activeSection.innerHTML;
+                const originalContent = document.body.innerHTML;
+                
+                document.body.innerHTML = `
+                    <div style="direction: rtl; padding: 20px; font-family: 'Vazirmatn', Tahoma, sans-serif;">
+                        <h1 style="text-align: center; color: #4361ee; margin-bottom: 30px;">
+                            <i class="fas fa-print"></i> چاپ ${activeSection.querySelector('h2').textContent}
+                        </h1>
+                        ${printContent}
+                        <div style="text-align: left; margin-top: 50px; font-size: 12px; color: #666;">
+                            چاپ شده در ${new PersianDate().format('YYYY/MM/DD HH:mm')}
+                        </div>
+                    </div>
+                `;
+                
+                window.print();
+                document.body.innerHTML = originalContent;
+            } else {
+                showToast('موردی برای چاپ یافت نشد.', 'error');
+            }
+        });
+
+        // Confirmation Modal
+        const confirmModal = document.getElementById('confirmModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const confirmModalBtn = document.getElementById('confirmModalBtn');
+        const cancelModalBtn = document.getElementById('cancelModalBtn');
+        const closeModalBtn = document.querySelector('.close-modal');
+        
+        let confirmCallback = null;
+        
+        function showConfirmModal(title, message, callback) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            confirmCallback = callback;
+            confirmModal.classList.add('show');
+        }
+        
+        confirmModalBtn.addEventListener('click', () => {
+            if (confirmCallback) {
+                confirmCallback();
+            }
+            confirmModal.classList.remove('show');
+        });
+        
+        cancelModalBtn.addEventListener('click', () => {
+            confirmModal.classList.remove('show');
+        });
+        
+        closeModalBtn.addEventListener('click', () => {
+            confirmModal.classList.remove('show');
+        });
+        
+        // Close modal when clicking outside
+        confirmModal.addEventListener('click', (e) => {
+            if (e.target === confirmModal) {
+                confirmModal.classList.remove('show');
+            }
+        });
+
+        // Initialize
+        document.querySelector('.menu button.active').click();
+        updateDashboardStats();
+        renderAttendanceChart();
+        loadRecentActivity();
+        updateSchoolsAndClassesLists();
+    </script>
+</body>
+</html>
